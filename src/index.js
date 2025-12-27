@@ -962,8 +962,11 @@ export class Position {
   update(x, y) {
     (this.x = x), (this.y = y);
     if (FF.isActive) {
-      this.x_offset = this.x - FF.left_x + Matrix.trans()[0];
-      this.y_offset = this.y - FF.top_y + Matrix.trans()[1];
+      // Use consistent offset based on flow field dimensions (set at creation time)
+      // rather than current Matrix translation, so tiles sample the same flow field
+      // cells as the full canvas for the same world coordinates.
+      this.x_offset = this.x - FF.left_x / 2;
+      this.y_offset = this.y - FF.top_y / 2;
       this.column_index = Math.round(this.x_offset / FF.R);
       this.row_index = Math.round(this.y_offset / FF.R);
     }
