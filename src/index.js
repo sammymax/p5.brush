@@ -663,8 +663,10 @@ const Mix = {
       reDraw();
 
       if (this.isBlending) {
+        // Capture the world offset BEFORE undoing the translation
+        const worldOffset = [Matrix.trans()[0], Matrix.trans()[1]];
         _r.push();
-        _r.translate(-Matrix.trans()[0], -Matrix.trans()[1]);
+        _r.translate(-worldOffset[0], -worldOffset[1]);
         // Use the blend shader for rendering
         _r.shader(this.shader);
         // Set shader uniforms
@@ -678,8 +680,9 @@ const Mix = {
         this.shader.setUniform("random", [R.random(), R.random(), R.random()]);
         // World coordinate uniforms for consistent tiling
         this.shader.setUniform("canvasSize", [_r.width, _r.height]);
-        this.shader.setUniform("worldOffset", [Matrix.trans()[0], Matrix.trans()[1]]);
-        this.shader.setUniform("fullSize", [_fullWidth, _fullHeight]);
+        this.shader.setUniform("worldOffset", worldOffset);
+        // Use current canvas size as fallback if _fullWidth/_fullHeight not yet set
+        this.shader.setUniform("fullSize", [_fullWidth || _r.width, _fullHeight || _r.height]);
         // We select and apply the correct mask here
         let mask = webgl_mask ? this.masks[1] : this.masks[0];
         this.shader.setUniform("mask", mask);
