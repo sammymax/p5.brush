@@ -4,6 +4,9 @@ uniform sampler2D mask;
 uniform vec4 addColor;
 uniform vec3 random;
 uniform bool active;
+uniform vec2 canvasSize;
+uniform vec2 worldOffset;
+uniform vec2 fullSize;
 
     #ifndef SPECTRAL
     #define SPECTRAL
@@ -244,22 +247,28 @@ float rand(vec2 co, float a, float b, float c) {
 void main() {
     vec4 maskColor = texture2D(mask, vVertTexCoord);
     if (maskColor.r > 0.0) {
+        // Compute world UV for consistent noise across tiles
+        vec2 canvasPixel = vVertTexCoord * canvasSize;
+        vec2 webglCoord = canvasPixel - canvasSize * 0.5;
+        vec2 worldCoord = webglCoord - worldOffset;
+        vec2 worldUV = worldCoord / fullSize;
+
         vec2 r=vec2(12.9898,78.233), a=vec2(7.9898,58.233), l=vec2(17.9898,3.233);
-        float d=rand(vVertTexCoord,r.x,r.y,43358.5453)*2.-1., x=rand(vVertTexCoord,a.x,a.y,43213.5453)*2.-1., s=rand(vVertTexCoord,l.x,l.y,33358.5453)*2.-1.;
+        float d=rand(worldUV,r.x,r.y,43358.5453)*2.-1., x=rand(worldUV,a.x,a.y,43213.5453)*2.-1., s=rand(worldUV,l.x,l.y,33358.5453)*2.-1.;
 
         const vec2 p = vec2(0.0);
         vec2 g;
 
         vec4 pigment;
-        
+
         if (active) {
-            float n = psrdnoise(vVertTexCoord * 5., p, 10.0 * random.x, g);
-            float n2 = psrdnoise(vVertTexCoord * 5., p, 10.0 * random.y, g);
-            float n3 = psrdnoise(vVertTexCoord * 5., p, 10.0 * random.z, g);
+            float n = psrdnoise(worldUV * 5., p, 10.0 * random.x, g);
+            float n2 = psrdnoise(worldUV * 5., p, 10.0 * random.y, g);
+            float n3 = psrdnoise(worldUV * 5., p, 10.0 * random.z, g);
             float tt = abs(addColor.x - addColor.y - addColor.z);
-            float n4 = 0.25 + 0.25 * psrdnoise(vVertTexCoord * 4., p, 3.0 * random.x, g);
+            float n4 = 0.25 + 0.25 * psrdnoise(worldUV * 4., p, 3.0 * random.x, g);
             pigment = vec4(generic_desaturate(addColor.xyz,n4).xyz + vec3(n,n2,n3) * 0.03 * tt, 1.0);
-        } 
+        }
         else {
             pigment = vec4(addColor.xyz,1.0);
         }
