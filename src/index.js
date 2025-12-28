@@ -1402,6 +1402,7 @@ const B = {
    * @returns {boolean} True if the position is inside the clipping area, false otherwise.
    */
   isInsideClippingArea() {
+    return true;
     if (B.cr)
       return (
         this.position.x >= B.cr[0] &&
