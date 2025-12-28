@@ -1020,6 +1020,7 @@ export class Position {
    * @returns {boolean} - True if the position is within bounds, false otherwise.
    */
   isInCanvas() {
+    return true;
     let w = _r.width,
       h = _r.height;
     return (
